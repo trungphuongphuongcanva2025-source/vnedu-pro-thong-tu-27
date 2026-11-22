@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vnedu Pro – Nhập nhận xét hàng loạt</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <img src="icons/icon48.png" alt="Logo" class="app-logo">
+        <div>
+          <h1 class="app-title">Vnedu Pro</h1>
+          <p class="app-subtitle">Nhập nhận xét hàng loạt (TT 27)</p>
+        </div>
+      </div>
+      <div id="connectionStatus" class="status-badge checking">
+        <span class="status-dot"></span>
+        <span class="status-text">Đang kiểm tra...</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="tab-periodic">
+        <span class="tab-icon">📝</span>
+        <span>Nhận xét định kỳ</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-monthly">
+        <span class="tab-icon">📅</span>
+        <span>Nhận xét tháng</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-templates">
+        <span class="tab-icon">💡</span>
+        <span>Kho mẫu NX</span>
+      </button>
+      <button class="tab-btn" data-tab="tab-help">
+        <span class="tab-icon">⚙️</span>
+        <span>Trợ giúp</span>
+      </button>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="tab-content-wrapper">
+
+      <!-- ================= TAB 1: NHẬN XÉT ĐỊNH KỲ ================= -->
+      <section id="tab-periodic" class="tab-pane active">
+        <div class="card">
+          <div class="card-header">
+            <h3>1. Chọn file Excel nhận xét định kỳ</h3>
+            <button id="btnDownloadTemplatePeriodic" class="btn-link">⬇ Tải file mẫu</button>
+          </div>
+          
+          <div class="upload-zone" id="dropZonePeriodic">
+            <input type="file" id="fileInputPeriodic" accept=".xlsx, .xls, .csv" class="file-input">
+            <div class="upload-icon">📂</div>
+            <p class="upload-prompt">Nhấn để chọn file hoặc kéo thả vào đây</p>
+            <p class="upload-hint">Định dạng hỗ trợ: .xlsx, .xls, .csv</p>
+            <div id="fileInfoPeriodic" class="file-info hidden">
+              <span class="file-name" id="fileNamePeriodic"></span>
+              <button id="btnRemoveFilePeriodic" class="btn-remove">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview Box -->
+        <div id="previewCardPeriodic" class="card hidden">
+          <div class="card-header">
+            <h3>2. Xem trước dữ liệu (<span id="previewCountPeriodic">0</span> học sinh)</h3>
+          </div>
+
+          <!-- ✨ TÍNH NĂNG THÔNG MINH: TỰ ĐỘNG SINH LỜI NHẬN XÉT THEO MỨC T, H, C -->
+          <div id="autoCommentBannerPeriodic" class="auto-comment-banner">
+            <div class="auto-comment-header">
+              <span class="auto-comment-badge">✨ Tính năng thông minh</span>
+              <span class="auto-comment-title">Tự động tạo câu nhận xét theo mức T, H, C</span>
+            </div>
+            <p class="auto-comment-desc">
+              Phát hiện danh sách có sẵn xếp loại (<strong>T, H, C</strong>). Chọn khối lớp và môn học để tiện ích tự động sinh các câu nhận xét chuẩn mực theo đúng <strong>YCCĐ Thông tư 27</strong> (tránh trùng lặp cả lớp)!
+            </p>
+            <div class="auto-comment-controls">
+              <select id="selGradePeriodic" class="form-control" style="max-width: 95px; font-weight: 700; color: #1565c0;">
+                <option value="1">Khối 1</option>
+                <option value="2" selected>Khối 2</option>
+                <option value="3">Khối 3</option>
+                <option value="4">Khối 4</option>
+                <option value="5">Khối 5</option>
+              </select>
+              <select id="selSubjectTypePeriodic" class="form-control auto-select-subject">
+                <option value="tieng_viet" selected>Môn Tiếng Việt</option>
+                <option value="toan">Môn Toán</option>
+                <option value="chung">Môn khác / Chung</option>
+              </select>
+              <button id="btnAutoGenerateComments" class="btn btn-warning-action">
+                ⚡ TỰ ĐỘNG SINH NHẬN XÉT
+              </button>
+            </div>
+          </div>
+
+          <div class="table-preview-container">
+            <table class="preview-table" id="previewTablePeriodic">
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Họ và tên</th>
+                  <th>Xếp loại</th>
+                  <th>Nội dung nhận xét</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Options Box -->
+        <div class="card">
+          <div class="card-header">
+            <h3>3. Tùy chọn điền</h3>
+          </div>
+          <div class="options-grid">
+            <label class="checkbox-label" style="font-weight: 600; color: #1565c0;">
+              <input type="checkbox" id="chkMatchBySTTPeriodic" checked>
+              <span>Ưu tiên khớp theo Số thứ tự (STT 1 → 39) (Khuyên dùng khi xuất từ Vnedu)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkOverwritePeriodic" checked>
+              <span>Ghi đè nếu ô đã có nội dung</span>
+            </label>
+            <div class="form-group">
+              <label for="selSpeedPeriodic">Tốc độ điền:</label>
+              <select id="selSpeedPeriodic" class="form-control">
+                <option value="normal" selected>Bình thường (150ms/học sinh)</option>
+                <option value="fast">Nhanh (50ms/học sinh)</option>
+                <option value="slow">Chậm / An toàn (300ms/học sinh)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action & Progress -->
+        <div class="action-section">
+          <button id="btnStartPeriodic" class="btn btn-primary btn-block" disabled>
+            🚀 BẮT ĐẦU ĐIỀN NHẬN XÉT ĐỊNH KỲ
+          </button>
+          <button id="btnStopPeriodic" class="btn btn-danger btn-block hidden">
+            ⛔ DỪNG LẠI
+          </button>
+        </div>
+
+        <!-- Progress Box -->
+        <div id="progressBoxPeriodic" class="card progress-card hidden">
+          <div class="progress-header">
+            <span id="progressTextPeriodic">Đang chuẩn bị...</span>
+            <span id="progressPercentPeriodic" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progressBarPeriodic" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="progressLogPeriodic" class="progress-log"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: NHẬN XÉT THÁNG (SỔ THEO DÕI CL) ================= -->
+      <section id="tab-monthly" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h3>1. Chọn file Excel nhận xét tháng</h3>
+            <button id="btnDownloadTemplateMonthly" class="btn-link">⬇ Tải file mẫu</button>
+          </div>
+          
+          <div class="upload-zone" id="dropZoneMonthly">
+            <input type="file" id="fileInputMonthly" accept=".xlsx, .xls, .csv" class="file-input">
+            <div class="upload-icon">📂</div>
+            <p class="upload-prompt">Nhấn để chọn file hoặc kéo thả vào đây</p>
+            <p class="upload-hint">Gồm 3 mục: Môn học & HĐGD, Năng lực, Phẩm chất</p>
+            <div id="fileInfoMonthly" class="file-info hidden">
+              <span class="file-name" id="fileNameMonthly"></span>
+              <button id="btnRemoveFileMonthly" class="btn-remove">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview Box -->
+        <div id="previewCardMonthly" class="card hidden">
+          <div class="card-header">
+            <h3>2. Xem trước dữ liệu (<span id="previewCountMonthly">0</span> học sinh)</h3>
+          </div>
+
+          <!-- ✨ TÍNH NĂNG THÔNG MINH: TỰ ĐỘNG SINH NHẬN XÉT THÁNG (3 MỤC TT27) -->
+          <div id="autoCommentBannerMonthly" class="auto-comment-banner">
+            <div class="auto-comment-header">
+              <span class="auto-comment-badge">✨ Tính năng thông minh</span>
+              <span class="auto-comment-title">Phân loại học sinh & Tự động tạo nhận xét 3 mục</span>
+            </div>
+            <p class="auto-comment-desc">
+              Thầy/cô chọn <strong>Khối lớp</strong> và mức <strong>T, H, C</strong> cho từng em. Tiện ích sẽ dựa chính xác vào YCCĐ của từng khối lớp để tạo 3 câu nhận xét: <strong>Môn học & HĐGD, Năng lực, Phẩm chất</strong>!
+            </p>
+            <div class="quick-assign-bar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <label style="font-size: 11px; font-weight: 700; color: #5c4400;">Chọn Khối:</label>
+                <select id="selGradeMonthly" class="form-control" style="width: auto; padding: 2px 8px; font-size: 12px; font-weight: 700; color: #1565c0; height: 28px;">
+                  <option value="1">Khối 1</option>
+                  <option value="2" selected>Khối 2</option>
+                  <option value="3">Khối 3</option>
+                  <option value="4">Khối 4</option>
+                  <option value="5">Khối 5</option>
+                </select>
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <button type="button" id="btnSetAllMonthlyT" class="btn-pill-small">⭐ Tất cả Tốt (T)</button>
+                <button type="button" id="btnSetAllMonthlyH" class="btn-pill-small">✔ Tất cả H.Thành (H)</button>
+              </div>
+            </div>
+            <div class="auto-comment-controls" style="margin-top: 6px;">
+              <button type="button" id="btnAutoGenerateCommentsMonthly" class="btn btn-warning-action btn-block" style="padding: 8px 12px; font-size: 12px;">
+                ⚡ TỰ ĐỘNG SINH NHẬN XÉT THEO MỨC T, H, C TỪNG EM
+              </button>
+            </div>
+          </div>
+
+          <div class="table-preview-container">
+            <table class="preview-table" id="previewTableMonthly">
+              <thead>
+                <tr>
+                  <th style="width: 35px; text-align: center;">STT</th>
+                  <th style="width: 110px;">Họ và tên</th>
+                  <th style="width: 60px; text-align: center;">Mức</th>
+                  <th>Môn học & HĐGD</th>
+                  <th>Năng lực</th>
+                  <th>Phẩm chất</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Options Box -->
+        <div class="card">
+          <div class="card-header">
+            <h3>3. Tùy chọn điền</h3>
+          </div>
+          <div class="options-grid">
+            <label class="checkbox-label" style="font-weight: 600; color: #1565c0;">
+              <input type="checkbox" id="chkMatchBySTTMonthly" checked>
+              <span>Ưu tiên khớp theo Số thứ tự (STT 1 → 39)</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkAutoSaveMonthly" checked>
+              <span>Tự động bấm nút "Lưu" sau mỗi học sinh</span>
+            </label>
+            <div class="form-group">
+              <label for="selDelayMonthly">Thời gian chuyển học sinh:</label>
+              <select id="selDelayMonthly" class="form-control">
+                <option value="800">Nhanh (0.8 giây)</option>
+                <option value="1200" selected>Khuyến nghị (1.2 giây)</option>
+                <option value="2000">Chậm khi mạng yếu (2.0 giây)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action & Progress -->
+        <div class="action-section">
+          <button id="btnStartMonthly" class="btn btn-primary btn-block" disabled>
+            🚀 BẮT ĐẦU ĐIỀN NHẬN XÉT THÁNG
+          </button>
+          <button id="btnStopMonthly" class="btn btn-danger btn-block hidden">
+            ⛔ DỪNG LẠI
+          </button>
+        </div>
+
+        <!-- Progress Box -->
+        <div id="progressBoxMonthly" class="card progress-card hidden">
+          <div class="progress-header">
+            <span id="progressTextMonthly">Đang chuẩn bị...</span>
+            <span id="progressPercentMonthly" class="progress-percent">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progressBarMonthly" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+          <div id="progressLogMonthly" class="progress-log"></div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: KHO MẪU NHẬN XÉT ================= -->
+      <section id="tab-templates" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h3>Bộ lọc loại mẫu nhận xét</h3>
+            <button id="btnResetDefaultTemplates" class="btn-link" title="Nạp lại mẫu chuẩn Thông tư 27">🔄 Khôi phục mẫu gốc</button>
+          </div>
+          <div class="template-filter-bar">
+            <button class="pill-btn active" data-category="periodic">Định kỳ</button>
+            <button class="pill-btn" data-category="subject">Môn học</button>
+            <button class="pill-btn" data-category="competence">Năng lực</button>
+            <button class="pill-btn" data-category="quality">Phẩm chất</button>
+          </div>
+        </div>
+
+        <!-- Danh sách mẫu -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Danh sách mẫu lưu trữ</h3>
+          </div>
+          <div id="templatesList" class="templates-list-container">
+            <!-- Nạp động qua JS -->
+          </div>
+        </div>
+
+        <!-- Form thêm mẫu mới -->
+        <div class="card">
+          <div class="card-header">
+            <h3>➕ Thêm mẫu nhận xét mới</h3>
+          </div>
+          <div class="form-container">
+            <div class="form-group">
+              <label for="txtNewTplTitle">Tiêu đề gợi nhớ:</label>
+              <input type="text" id="txtNewTplTitle" class="form-control" placeholder="Ví dụ: Hoàn thành tốt môn Toán...">
+            </div>
+            <div class="form-group">
+              <label for="txtNewTplContent">Nội dung nhận xét:</label>
+              <textarea id="txtNewTplContent" class="form-control" rows="3" placeholder="Nhập câu nhận xét đầy đủ..."></textarea>
+            </div>
+            <button id="btnAddTemplate" class="btn btn-secondary btn-block">Lưu mẫu nhận xét này</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: HƯỚNG DẪN & TRỢ GIÚP ================= -->
+      <section id="tab-help" class="tab-pane">
+        <div class="card">
+          <div class="card-header">
+            <h3>Kiểm tra kết nối trang Vnedu</h3>
+          </div>
+          <p class="help-desc">Bấm nút bên dưới để kiểm tra xem tiện ích có nhận diện đúng sổ nhận xét và danh sách học sinh trên màn hình không.</p>
+          <button id="btnCheckPage" class="btn btn-secondary btn-block">🔍 Quét & Kiểm tra trang hiện tại</button>
+          <div id="checkPageResult" class="check-result-box hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Hướng dẫn sử dụng 3 bước</h3>
+          </div>
+          <ol class="help-steps">
+            <li><strong>Bước 1:</strong> Mở trang Vnedu, chọn Khối, Lớp, Môn học/Tháng và bấm <em>Tìm kiếm/Lấy danh sách</em> để bảng học sinh hiện ra.</li>
+            <li><strong>Bước 2:</strong> Mở tiện ích Vnedu Pro, tải file mẫu nếu chưa có, hoặc chọn file Excel nhận xét đã chuẩn bị.</li>
+            <li><strong>Bước 3:</strong> Nhấn <em>Bắt đầu điền</em> và quan sát tiến độ. Sau khi điền xong hãy kiểm tra và nhấn nút Lưu trên Vnedu.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Cam kết bảo mật & Quyền riêng tư</h3>
+          </div>
+          <p class="help-desc">
+            Tiện ích xử lý dữ liệu <strong>100% tại trình duyệt máy tính của bạn</strong>. Tuyệt đối không gửi họ tên, điểm số hay bất kỳ thông tin nào của học sinh ra máy chủ bên ngoài.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <span>Phiên bản 1.0.0 • Dành cho Giáo viên Tiểu học</span>
+    </footer>
+  </div>
+
+  <!-- Nạp các thư viện script -->
+  <script src="libs/xlsx.full.min.js"></script>
+  <script src="utils/matcher.js"></script>
+  <script src="utils/excel.js"></script>
+  <script src="utils/comments-bank.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
