@@ -1,34 +1,44 @@
-# Vnedu Pro – Nhập Nhận Xét Hàng Loạt (Thông Tư 27)
+# Vnedu Pro – Nhập Nhận Xét Hàng Loạt (Thông Tư 27) (v2.2.0)
 
 Chrome Extension (Manifest V3) chuyên dụng tự động hóa dành riêng cho Giáo viên Tiểu học Việt Nam khi sử dụng hệ thống quản lý học tập **Vnedu**.
 
 ---
 
-## 📌 Tính Năng Nổi Bật
+## 📌 Tính Năng Nổi Bật (Phiên bản 2.2.0)
 
-1. **Nhiệm vụ 1: Nhập nhận xét kiểm tra định kỳ (Giữa kỳ / Cuối kỳ)**
-   - Nhập hàng loạt Lời nhận xét + Xếp loại (T, H, C) từ file Excel (.xlsx, .xls, .csv).
+1. **✨ MỚI (v2.2.0) - Tự động nhận diện thông minh 1 chạm cho cả "Nhận xét định kỳ" & "Nhận xét tháng" (KHÔNG CẦN EXCEL):**
+   - **Nhận xét định kỳ (Sổ điểm chi tiết):**
+     * Tự động quét 100% Môn học (bao gồm tên viết tắt như TN - XH, ĐĐ,...), Lớp học, Đợt đánh giá, Sĩ số thực tế chính xác (khắc phục hoàn toàn lỗi lệch 39 vs 40 học sinh).
+     * Bảng xem trước hiển thị trực quan rõ ràng: STT, Họ và tên đầy đủ, Mức (T/H/C) và Câu nhận xét chuẩn YCCĐ Thông tư 27.
+     * Nút **⚡ TỰ ĐỘNG ĐIỀN 1 CHẠM** điền cả lớp trong 5-10 giây.
+   - **Nhận xét tháng (Sổ theo dõi chất lượng):**
+     * Tự động quét và nhận diện lớp, thời gian (tháng) và danh sách học sinh bên cột trái với thuật toán **Dual-strategy extraction** và cơ chế chống treo tiến trình thông minh.
+     * Tự động tạo câu nhận xét cho 3 mục Thông tư 27: *1. Môn học và HĐGD*, *2. Năng lực*, *3. Phẩm chất*.
+     * Nút **⚡ TỰ ĐỘNG ĐIỀN NHẬN XÉT THÁNG (1 CHẠM KHÔNG CẦN EXCEL)** tự động chọn từng em, điền 3 ô, lưu và đóng hộp thoại thông báo.
+
+2. **Nhiệm vụ 1: Nhập nhận xét kiểm tra định kỳ (Giữa kỳ / Cuối kỳ)**
+   - Nhập hàng loạt Lời nhận xét + Xếp loại (T, H, C) từ màn hình Vnedu hoặc từ file Excel (.xlsx, .xls, .csv).
    - Tự động so khớp học sinh thông minh: Hỗ trợ tìm kiếm theo Họ và tên tiếng Việt chuẩn hóa (kể cả không dấu), Mã học sinh hoặc STT.
    - Hỗ trợ tùy chọn ghi đè hoặc chỉ điền vào các ô trống.
 
-2. **Nhiệm vụ 2: Nhập nhận xét tháng trong "Sổ theo dõi chất lượng"**
+3. **Nhiệm vụ 2: Nhập nhận xét tháng trong "Sổ theo dõi chất lượng"**
    - Tự động duyệt từng học sinh trong danh sách lớp bên trái.
    - Điền cùng lúc 3 mục nhận xét bên phải:
      1. Môn học và hoạt động giáo dục (Kiến thức, kĩ năng).
      2. Năng lực (Tự chủ, tự học, giao tiếp, hợp tác, giải quyết vấn đề...).
      3. Phẩm chất (Chăm chỉ, trung thực, trách nhiệm, nhân ái, yêu nước).
-   - Hỗ trợ chế độ **Tự động chuyển học sinh tiếp theo** và **Tự động bấm nút Lưu**.
+   - Hỗ trợ cơ chế tự động cuộn bảng ảo ExtJS bên trái vượt giới hạn 21 em lên 39+ em và tự động đóng hộp thoại "Lưu dữ liệu thành công" của Vnedu.
 
-3. **Tích hợp Ngân hàng hơn 400 câu nhận xét phân hóa 5 Khối lớp (Thông tư 27 & GDPT 2018)**
+4. **Tích hợp Ngân hàng hơn 400 câu nhận xét phân hóa 5 Khối lớp & Môn học chuyên biệt (Thông tư 27 & GDPT 2018)**
+   - Đầy đủ các môn học: Đạo đức, Tiếng Việt, Toán, Tự nhiên & Xã hội, Khoa học, Lịch sử & Địa lí, Tin học, Công nghệ, Tiếng Anh, Âm nhạc, Mĩ thuật, Giáo dục thể chất, Hoạt động trải nghiệm.
    - Phân hóa chi tiết từ Khối 1 đến Khối 5 với đầy đủ mức Tốt (T), Hoàn thành (H), Chưa hoàn thành (C).
-   - Tự động nhận diện Khối lớp thông minh từ tên file Excel (Lớp 2B -> Khối 2, Lớp 3A -> Khối 3...).
    - Thuật toán xoay vòng Round-robin chống trùng lặp nhận xét giữa các học sinh trong cùng lớp.
 
-4. **Quản lý kho mẫu nhận xét cá nhân & Khôi phục mẫu gốc**
+5. **Quản lý kho mẫu nhận xét cá nhân & Khôi phục mẫu gốc**
    - Lưu trữ sẵn ngân hàng mẫu nhận xét chuẩn Thông tư 27 của Bộ GD&ĐT.
    - Cho phép giáo viên tự thêm, chỉnh sửa, xóa và copy nhanh vào clipboard.
 
-5. **An toàn & Bảo mật tuyệt đối**
+6. **An toàn & Bảo mật tuyệt đối**
    - Chạy 100% Offline cục bộ trên máy tính cá nhân.
    - Tuyệt đối không gửi họ tên, mã số hay dữ liệu học sinh ra máy chủ bên ngoài.
 

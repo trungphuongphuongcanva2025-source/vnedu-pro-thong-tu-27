@@ -48,9 +48,56 @@
 
       <!-- ================= TAB 1: NHẬN XÉT ĐỊNH KỲ ================= -->
       <section id="tab-periodic" class="tab-pane active">
+        <!-- ✨ KHỐI NHẬN DIỆN THÔNG MINH TRỰC TIẾP TỪ TRANG VNEDU -->
+        <div id="vneduDetectCard" class="card detect-card">
+          <div class="detect-header">
+            <div class="detect-badge">
+              <span class="live-dot"></span>
+              <span id="txtDetectStatus">Tự động nhận diện từ Vnedu</span>
+            </div>
+            <button id="btnRescanVnedu" class="btn-link-action" title="Bấm để quét lại trang Vnedu">🔄 Quét lại trang</button>
+          </div>
+
+          <div id="detectInfoBox" class="detect-info-grid">
+            <div class="detect-item">
+              <span class="detect-lbl">Môn học:</span>
+              <span id="detectedSubject" class="detect-val highlight">Đang quét...</span>
+            </div>
+            <div class="detect-item">
+              <span class="detect-lbl">Lớp học:</span>
+              <span id="detectedClass" class="detect-val highlight">--</span>
+            </div>
+            <div class="detect-item">
+              <span class="detect-lbl">Đợt đánh giá:</span>
+              <span id="detectedTerm" class="detect-val">--</span>
+            </div>
+            <div class="detect-item">
+              <span class="detect-lbl">Sĩ số phát hiện:</span>
+              <span id="detectedStudentsCount" class="detect-val highlight">0 học sinh</span>
+            </div>
+          </div>
+
+          <div id="detectedRatingSummary" class="detect-rating-summary hidden">
+            <span>✨ Xếp loại trên web: </span>
+            <span class="badge-t" id="badgeCountT">T: 0</span>
+            <span class="badge-h" id="badgeCountH">H: 0</span>
+            <span class="badge-c" id="badgeCountC">C: 0</span>
+          </div>
+
+          <div class="detect-actions">
+            <button id="btnAutoFillDirect" class="btn btn-emerald-action btn-block" disabled>
+              ⚡ TỰ ĐỘNG ĐIỀN 1 CHẠM (KHÔNG CẦN EXCEL)
+            </button>
+          </div>
+        </div>
+
+        <div class="or-separator">
+          <span>HOẶC TÙY CHỌN DÙNG FILE EXCEL</span>
+        </div>
+
         <div class="card">
           <div class="card-header">
-            <h3>1. Chọn file Excel nhận xét định kỳ</h3>
+            <h3>Chọn file Excel nhận xét định kỳ (nếu có lời phê riêng)</h3>
             <button id="btnDownloadTemplatePeriodic" class="btn-link">⬇ Tải file mẫu</button>
           </div>
           
@@ -69,7 +116,7 @@
         <!-- Preview Box -->
         <div id="previewCardPeriodic" class="card hidden">
           <div class="card-header">
-            <h3>2. Xem trước dữ liệu (<span id="previewCountPeriodic">0</span> học sinh)</h3>
+            <h3>Danh sách học sinh & nhận xét (<span id="previewCountPeriodic">0</span> học sinh)</h3>
           </div>
 
           <!-- ✨ TÍNH NĂNG THÔNG MINH: TỰ ĐỘNG SINH LỜI NHẬN XÉT THEO MỨC T, H, C -->
@@ -79,7 +126,7 @@
               <span class="auto-comment-title">Tự động tạo câu nhận xét theo mức T, H, C</span>
             </div>
             <p class="auto-comment-desc">
-              Phát hiện danh sách có sẵn xếp loại (<strong>T, H, C</strong>). Chọn khối lớp và môn học để tiện ích tự động sinh các câu nhận xét chuẩn mực theo đúng <strong>YCCĐ Thông tư 27</strong> (tránh trùng lặp cả lớp)!
+              Hệ thống tự động sinh các câu nhận xét chuẩn mực theo đúng <strong>YCCĐ Thông tư 27</strong> (xoay vòng câu, chống trùng lặp cả lớp)!
             </p>
             <div class="auto-comment-controls">
               <select id="selGradePeriodic" class="form-control" style="max-width: 95px; font-weight: 700; color: #1565c0;">
@@ -90,23 +137,40 @@
                 <option value="5">Khối 5</option>
               </select>
               <select id="selSubjectTypePeriodic" class="form-control auto-select-subject">
-                <option value="tieng_viet" selected>Môn Tiếng Việt</option>
+                <option value="dao_duc">Môn Đạo đức</option>
+                <option value="tieng_viet">Môn Tiếng Việt</option>
                 <option value="toan">Môn Toán</option>
+                <option value="tu_nhien_xa_hoi">Tự nhiên & Xã hội</option>
+                <option value="khoa_hoc">Môn Khoa học</option>
+                <option value="lich_su_dia_ly">Lịch sử & Địa lí</option>
+                <option value="tin_hoc">Môn Tin học</option>
+                <option value="cong_nghe">Môn Công nghệ</option>
+                <option value="tieng_anh">Môn Tiếng Anh</option>
+                <option value="am_nhac">Môn Âm nhạc</option>
+                <option value="my_thuat">Môn Mĩ thuật</option>
+                <option value="giao_duc_the_chat">Giáo dục thể chất</option>
+                <option value="hoat_dong_trai_nghiem">Hoạt động trải nghiệm</option>
                 <option value="chung">Môn khác / Chung</option>
               </select>
               <button id="btnAutoGenerateComments" class="btn btn-warning-action">
-                ⚡ TỰ ĐỘNG SINH NHẬN XÉT
+                ⚡ SINH LẠI CÂU NX
               </button>
             </div>
           </div>
 
           <div class="table-preview-container">
             <table class="preview-table" id="previewTablePeriodic">
+              <colgroup>
+                <col style="width: 36px;">
+                <col style="width: 140px;">
+                <col style="width: 50px;">
+                <col style="width: auto;">
+              </colgroup>
               <thead>
                 <tr>
-                  <th>STT</th>
+                  <th style="text-align: center;">STT</th>
                   <th>Họ và tên</th>
-                  <th>Xếp loại</th>
+                  <th style="text-align: center;">Mức</th>
                   <th>Nội dung nhận xét</th>
                 </tr>
               </thead>
@@ -165,9 +229,48 @@
 
       <!-- ================= TAB 2: NHẬN XÉT THÁNG (SỔ THEO DÕI CL) ================= -->
       <section id="tab-monthly" class="tab-pane">
+        <!-- Quét trang Sổ theo dõi chất lượng Vnedu Card -->
+        <div id="vneduDetectCardMonthly" class="card detect-card">
+          <div class="detect-header">
+            <div class="detect-status-indicator">
+              <span class="status-indicator online"></span>
+              <span id="txtDetectStatusMonthly">Đã nhận diện Sổ theo dõi chất lượng</span>
+            </div>
+            <button id="btnRescanVneduMonthly" class="btn-rescan" title="Quét lại trang Sổ theo dõi chất lượng">🔄 Quét lại trang</button>
+          </div>
+          <div class="detect-body">
+            <div class="detect-item">
+              <span class="detect-label">SỔ ĐÁNH GIÁ:</span>
+              <span id="detectedTypeMonthly" class="detect-value highlight">Sổ theo dõi chất lượng</span>
+            </div>
+            <div class="detect-item">
+              <span class="detect-label">LỚP HỌC:</span>
+              <span id="detectedClassMonthly" class="detect-value">--</span>
+            </div>
+            <div class="detect-item">
+              <span class="detect-label">THỜI GIAN:</span>
+              <span id="detectedTimeMonthly" class="detect-value">--</span>
+            </div>
+            <div class="detect-item">
+              <span class="detect-label">SĨ SỐ PHÁT HIỆN:</span>
+              <span id="detectedStudentsCountMonthly" class="detect-value">--</span>
+            </div>
+          </div>
+
+          <div class="detect-actions">
+            <button id="btnAutoFillDirectMonthly" class="btn btn-emerald-action btn-block" disabled>
+              ⚡ TỰ ĐỘNG ĐIỀN NHẬN XÉT THÁNG (1 CHẠM KHÔNG CẦN EXCEL)
+            </button>
+          </div>
+        </div>
+
+        <div class="or-separator">
+          <span>HOẶC TÙY CHỌN DÙNG FILE EXCEL</span>
+        </div>
+
         <div class="card">
           <div class="card-header">
-            <h3>1. Chọn file Excel nhận xét tháng</h3>
+            <h3>Chọn file Excel nhận xét tháng (nếu có lời phê riêng)</h3>
             <button id="btnDownloadTemplateMonthly" class="btn-link">⬇ Tải file mẫu</button>
           </div>
           
@@ -186,7 +289,7 @@
         <!-- Preview Box -->
         <div id="previewCardMonthly" class="card hidden">
           <div class="card-header">
-            <h3>2. Xem trước dữ liệu (<span id="previewCountMonthly">0</span> học sinh)</h3>
+            <h3>Danh sách học sinh & nhận xét (<span id="previewCountMonthly">0</span> học sinh)</h3>
           </div>
 
           <!-- ✨ TÍNH NĂNG THÔNG MINH: TỰ ĐỘNG SINH NHẬN XÉT THÁNG (3 MỤC TT27) -->
@@ -223,11 +326,19 @@
 
           <div class="table-preview-container">
             <table class="preview-table" id="previewTableMonthly">
+              <colgroup>
+                <col style="width: 36px;">
+                <col style="width: 125px;">
+                <col style="width: 48px;">
+                <col style="width: auto;">
+                <col style="width: auto;">
+                <col style="width: auto;">
+              </colgroup>
               <thead>
                 <tr>
-                  <th style="width: 35px; text-align: center;">STT</th>
-                  <th style="width: 110px;">Họ và tên</th>
-                  <th style="width: 60px; text-align: center;">Mức</th>
+                  <th style="text-align: center;">STT</th>
+                  <th>Họ và tên</th>
+                  <th style="text-align: center;">Mức</th>
                   <th>Môn học & HĐGD</th>
                   <th>Năng lực</th>
                   <th>Phẩm chất</th>

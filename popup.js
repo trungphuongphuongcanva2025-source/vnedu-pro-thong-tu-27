@@ -165,6 +165,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   const tabPanes = document.querySelectorAll('.tab-pane');
 
   // Tab 1 Elements: Định kỳ
+  const vneduDetectCard = document.getElementById('vneduDetectCard');
+  const txtDetectStatus = document.getElementById('txtDetectStatus');
+  const btnRescanVnedu = document.getElementById('btnRescanVnedu');
+  const detectedSubject = document.getElementById('detectedSubject');
+  const detectedClass = document.getElementById('detectedClass');
+  const detectedTerm = document.getElementById('detectedTerm');
+  const detectedStudentsCount = document.getElementById('detectedStudentsCount');
+  const detectedRatingSummary = document.getElementById('detectedRatingSummary');
+  const badgeCountT = document.getElementById('badgeCountT');
+  const badgeCountH = document.getElementById('badgeCountH');
+  const badgeCountC = document.getElementById('badgeCountC');
+  const btnAutoFillDirect = document.getElementById('btnAutoFillDirect');
+  let scannedPeriodicDetails = null;
+
   const dropZonePeriodic = document.getElementById('dropZonePeriodic');
   const fileInputPeriodic = document.getElementById('fileInputPeriodic');
   const fileInfoPeriodic = document.getElementById('fileInfoPeriodic');
@@ -190,6 +204,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnDownloadTemplatePeriodic = document.getElementById('btnDownloadTemplatePeriodic');
 
   // Tab 2 Elements: Tháng
+  const vneduDetectCardMonthly = document.getElementById('vneduDetectCardMonthly');
+  const txtDetectStatusMonthly = document.getElementById('txtDetectStatusMonthly');
+  const btnRescanVneduMonthly = document.getElementById('btnRescanVneduMonthly');
+  const detectedTypeMonthly = document.getElementById('detectedTypeMonthly');
+  const detectedClassMonthly = document.getElementById('detectedClassMonthly');
+  const detectedTimeMonthly = document.getElementById('detectedTimeMonthly');
+  const detectedStudentsCountMonthly = document.getElementById('detectedStudentsCountMonthly');
+  const btnAutoFillDirectMonthly = document.getElementById('btnAutoFillDirectMonthly');
+  let scannedMonthlyDetails = null;
+
   const dropZoneMonthly = document.getElementById('dropZoneMonthly');
   const fileInputMonthly = document.getElementById('fileInputMonthly');
   const fileInfoMonthly = document.getElementById('fileInfoMonthly');
@@ -239,13 +263,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       btn.classList.add('active');
       const targetPane = document.getElementById(targetTabId);
       if (targetPane) targetPane.classList.add('active');
+
+      if (targetTabId === 'tab-monthly') {
+        scanVneduMonthlyPageDetails();
+      } else if (targetTabId === 'tab-periodic') {
+        scanVneduPageDetails();
+      }
     });
   });
 
   async function ensureContentScriptReady(tabId) {
     try {
       const isReady = await new Promise(resolve => {
+        const timer = setTimeout(() => resolve(false), 800);
         chrome.tabs.sendMessage(tabId, { action: 'DETECT_PAGE' }, resp => {
+          clearTimeout(timer);
           if (chrome.runtime.lastError || !resp || !resp.success) resolve(false);
           else resolve(true);
         });
@@ -257,7 +289,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           target: { tabId: tabId, allFrames: true },
           files: ['utils/matcher.js', 'content.js']
         });
-        await new Promise(r => setTimeout(r, 400));
+        await new Promise(r => setTimeout(r, 300));
       }
       return true;
     } catch (err) {
@@ -281,22 +313,28 @@ document.addEventListener('DOMContentLoaded', async () => {
       const url = currentActiveTab.url || '';
 
       if (url.includes('vnedu.vn')) {
-        chrome.tabs.sendMessage(currentActiveTab.id, { action: 'DETECT_PAGE' }, (response) => {
+        chrome.tabs.sendMessage(currentActiveTab.id, { action: 'DETECT_PAGE' }, async (response) => {
           if (chrome.runtime.lastError || !response) {
             setConnectionStatus(true, 'Vnedu (Cần tải lại F5)', 'warning');
           } else {
             const page = response.pageInfo;
             if (page.type === 'periodic') {
               setConnectionStatus(true, 'Đã mở Sổ định kỳ', 'connected');
+              await scanVneduPageDetails();
             } else if (page.type === 'monthly') {
               setConnectionStatus(true, 'Đã mở Sổ theo dõi CL', 'connected');
+              await scanVneduMonthlyPageDetails();
             } else {
               setConnectionStatus(true, 'Đã kết nối Vnedu', 'connected');
+              await scanVneduPageDetails();
+              await scanVneduMonthlyPageDetails();
             }
           }
         });
       } else {
         setConnectionStatus(false, 'Chưa mở Vnedu', 'disconnected');
+        if (txtDetectStatus) txtDetectStatus.textContent = 'Vui lòng mở trang Vnedu';
+        if (detectedSubject) detectedSubject.textContent = 'Chưa mở Vnedu';
       }
     } catch (err) {
       setConnectionStatus(false, 'Lỗi kiểm tra', 'disconnected');
@@ -306,6 +344,307 @@ document.addEventListener('DOMContentLoaded', async () => {
   function setConnectionStatus(isConnected, text, stateClass = 'connected') {
     connectionStatusEl.className = `status-badge ${stateClass}`;
     connectionStatusEl.querySelector('.status-text').textContent = text;
+  }
+
+  // Quét chi tiết thông tin trang Sổ nhận xét Vnedu
+  async function scanVneduPageDetails() {
+    if (!currentActiveTab || !currentActiveTab.id) return;
+    try {
+      await ensureContentScriptReady(currentActiveTab.id);
+      chrome.tabs.sendMessage(currentActiveTab.id, { action: 'SCAN_PERIODIC_PAGE' }, (response) => {
+        if (chrome.runtime.lastError) {
+          const errMsg = chrome.runtime.lastError.message || 'Lỗi kết nối';
+          if (detectedSubject) detectedSubject.textContent = 'Lỗi: ' + errMsg;
+          if (txtDetectStatus) txtDetectStatus.textContent = 'Nhấn F5 trang Vnedu rồi bấm Quét lại';
+          console.warn('[VneduPro] SCAN error:', errMsg);
+          return;
+        }
+        if (!response || !response.success || !response.details) {
+          if (detectedSubject) detectedSubject.textContent = 'Không phản hồi';
+          if (txtDetectStatus) txtDetectStatus.textContent = 'Mở sổ nhận xét định kỳ rồi bấm quét lại';
+          console.warn('[VneduPro] No response:', response);
+          return;
+        }
+
+        const details = response.details;
+        scannedPeriodicDetails = details;
+        console.log('[VneduPro] Scan result:', details);
+
+        if (details.detected && details.totalStudents > 0) {
+          if (detectedSubject) detectedSubject.textContent = details.subjectName;
+          if (detectedClass) detectedClass.textContent = `${details.className} (Khối ${details.grade})`;
+          if (detectedTerm) detectedTerm.textContent = details.term;
+          if (detectedStudentsCount) detectedStudentsCount.textContent = `${details.totalStudents} học sinh`;
+
+          if (txtDetectStatus) {
+            txtDetectStatus.textContent = `Đã nhận diện: ${details.className} - Môn ${details.subjectName}`;
+          }
+
+          if (details.hasRatingsOnPage) {
+            if (detectedRatingSummary) detectedRatingSummary.classList.remove('hidden');
+            if (badgeCountT) badgeCountT.textContent = `T: ${details.countT}`;
+            if (badgeCountH) badgeCountH.textContent = `H: ${details.countH}`;
+            if (badgeCountC) badgeCountC.textContent = `C: ${details.countC}`;
+          } else {
+            if (detectedRatingSummary) detectedRatingSummary.classList.add('hidden');
+          }
+
+          if (selGradePeriodic) selGradePeriodic.value = details.grade;
+          if (selSubjectTypePeriodic) {
+            const exists = Array.from(selSubjectTypePeriodic.options).some(opt => opt.value === details.subjectKey);
+            if (exists) selSubjectTypePeriodic.value = details.subjectKey;
+          }
+
+          // Lấy danh sách học sinh từ trang web
+          periodicStudents = details.students.map(st => ({
+            stt: st.stt,
+            name: st.name,
+            rating: st.rating || 'H',
+            comment: st.currentComment || ''
+          }));
+
+          // Tự động sinh luôn câu nhận xét chuẩn Thông tư 27 cho toàn bộ học sinh
+          generateCommentsForPeriodicList(details.subjectKey, details.grade);
+
+          if (previewCardPeriodic) previewCardPeriodic.classList.remove('hidden');
+          renderPeriodicPreview(periodicStudents);
+
+          if (btnAutoFillDirect) {
+            btnAutoFillDirect.disabled = false;
+            btnAutoFillDirect.innerHTML = `⚡ TỰ ĐỘNG ĐIỀN ${details.totalStudents} HỌC SINH MÔN ${details.subjectName.toUpperCase()} (1 CHẠM)`;
+          }
+          if (btnStartPeriodic) btnStartPeriodic.disabled = false;
+        } else {
+          if (detectedSubject) detectedSubject.textContent = 'Không tìm thấy bảng học sinh';
+          if (detectedClass) detectedClass.textContent = '--';
+          if (txtDetectStatus) {
+            const dbg = details._debug;
+            if (dbg) {
+              txtDetectStatus.textContent = `0 HS | ExtJS rows: ${dbg.extjsRowsFound} | Text: ${dbg.bodyTextLen} ký tự`;
+            } else {
+              txtDetectStatus.textContent = 'Vui lòng mở Sổ nhận xét trên Vnedu';
+            }
+          }
+          if (btnAutoFillDirect) {
+            btnAutoFillDirect.disabled = true;
+            btnAutoFillDirect.textContent = '⚡ TỰ ĐỘNG ĐIỀN 1 CHẠM (KHÔNG CẦN EXCEL)';
+          }
+        }
+      });
+    } catch (e) {
+      console.warn('Lỗi quét trang Vnedu:', e);
+    }
+  }
+
+  // Nút Quét lại trang Định kỳ
+  if (btnRescanVnedu) {
+    btnRescanVnedu.addEventListener('click', async () => {
+      if (detectedSubject) detectedSubject.textContent = 'Đang quét lại...';
+      if (txtDetectStatus) txtDetectStatus.textContent = 'Đang dò tìm bảng điểm...';
+      await checkVneduConnection();
+      await scanVneduPageDetails();
+    });
+  }
+
+  // Quét chi tiết thông tin trang Sổ theo dõi chất lượng Vnedu (Nhận xét tháng)
+  async function scanVneduMonthlyPageDetails() {
+    if (!currentActiveTab || !currentActiveTab.id) {
+      const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tabs && tabs.length > 0) currentActiveTab = tabs[0];
+    }
+    if (!currentActiveTab || !currentActiveTab.id) return;
+
+    if (txtDetectStatusMonthly) txtDetectStatusMonthly.textContent = 'Đang quét Sổ theo dõi CL...';
+    if (detectedTypeMonthly) detectedTypeMonthly.textContent = 'Đang tìm học sinh...';
+
+    let hasResponded = false;
+
+    const handleDetails = (details) => {
+      if (hasResponded) return;
+      hasResponded = true;
+      scannedMonthlyDetails = details;
+      console.log('[VneduPro] Quét Sổ theo dõi chất lượng thành công:', details);
+
+      if (details && details.detected && details.students && details.students.length > 0) {
+        setConnectionStatus(true, 'Đã mở Sổ theo dõi CL', 'connected');
+        if (txtDetectStatusMonthly) {
+          txtDetectStatusMonthly.textContent = `Đã nhận diện: ${details.className || 'Sổ theo dõi CL'}`;
+        }
+        if (detectedTypeMonthly) {
+          detectedTypeMonthly.textContent = 'Sổ theo dõi chất lượng';
+        }
+        if (detectedClassMonthly) {
+          const gradeText = details.grade ? ` (Khối ${details.grade})` : '';
+          detectedClassMonthly.textContent = `${details.className || '--'}${gradeText}`;
+        }
+        if (detectedTimeMonthly) {
+          detectedTimeMonthly.textContent = details.month || 'Tháng hiện tại';
+        }
+        if (detectedStudentsCountMonthly) {
+          detectedStudentsCountMonthly.textContent = `${details.totalStudents} học sinh`;
+        }
+
+        if (details.grade && selGradeMonthly) {
+          selGradeMonthly.value = details.grade.toString();
+        }
+
+        // Cập nhật danh sách học sinh quét được
+        monthlyStudents = details.students.map((st, i) => ({
+          id: st.id || st.name || `hs_${i + 1}`,
+          stt: st.stt || (i + 1),
+          name: st.name || '',
+          dob: st.dob || '',
+          rating: 'T',
+          commentSubject: '',
+          commentCompetence: '',
+          commentQuality: ''
+        }));
+
+        // Tự động sinh nhận xét 3 mục chuẩn Thông tư 27 cho toàn bộ học sinh
+        autoGenerateMonthlyComments(monthlyStudents, details.grade || '2');
+
+        // Hiển thị bảng xem trước
+        if (previewCardMonthly) previewCardMonthly.classList.remove('hidden');
+        renderMonthlyPreview(monthlyStudents);
+
+        if (btnAutoFillDirectMonthly) {
+          btnAutoFillDirectMonthly.disabled = false;
+          btnAutoFillDirectMonthly.innerHTML = `⚡ TỰ ĐỘNG ĐIỀN ${details.totalStudents} HỌC SINH NHẬN XÉT THÁNG (1 CHẠM)`;
+        }
+        if (btnStartMonthly) btnStartMonthly.disabled = false;
+      } else {
+        if (detectedTypeMonthly) detectedTypeMonthly.textContent = 'Không tìm thấy bảng học sinh';
+        if (detectedClassMonthly) detectedClassMonthly.textContent = (details && details.className) || '--';
+        if (detectedTimeMonthly) detectedTimeMonthly.textContent = (details && details.month) || '--';
+        if (detectedStudentsCountMonthly) detectedStudentsCountMonthly.textContent = '0 học sinh';
+        if (txtDetectStatusMonthly) txtDetectStatusMonthly.textContent = 'Vui lòng mở Sổ theo dõi chất lượng trên Vnedu';
+        if (btnAutoFillDirectMonthly) {
+          btnAutoFillDirectMonthly.disabled = true;
+          btnAutoFillDirectMonthly.textContent = '⚡ TỰ ĐỘNG ĐIỀN NHẬN XÉT THÁNG (1 CHẠM KHÔNG CẦN EXCEL)';
+        }
+      }
+    };
+
+    try {
+      await ensureContentScriptReady(currentActiveTab.id);
+
+      // Dự phòng an toàn: Sau 1.5s nếu sendMessage bị nghẽn, tự động dùng executeScript trực tiếp
+      const scanTimer = setTimeout(async () => {
+        if (!hasResponded) {
+          console.warn('[VneduPro] Message SCAN_MONTHLY_PAGE timeout, đang dùng executeScript dự phòng...');
+          try {
+            if (chrome.scripting) {
+              const execResults = await chrome.scripting.executeScript({
+                target: { tabId: currentActiveTab.id, allFrames: true },
+                func: () => {
+                  if (typeof scanMonthlyPageDetails === 'function') {
+                    return scanMonthlyPageDetails();
+                  }
+                  return null;
+                }
+              });
+              for (const r of (execResults || [])) {
+                if (r && r.result && r.result.detected && r.result.students && r.result.students.length > 0) {
+                  handleDetails(r.result);
+                  return;
+                }
+              }
+              if (!hasResponded) {
+                handleDetails(execResults && execResults[0] ? execResults[0].result : null);
+              }
+            }
+          } catch (ex) {
+            console.warn('[VneduPro] Lỗi executeScript dự phòng:', ex);
+            if (!hasResponded) {
+              if (txtDetectStatusMonthly) txtDetectStatusMonthly.textContent = 'Nhấn F5 trang Vnedu rồi thử lại';
+              if (detectedTypeMonthly) detectedTypeMonthly.textContent = 'Cần tải lại trang Vnedu';
+            }
+          }
+        }
+      }, 1500);
+
+      chrome.tabs.sendMessage(currentActiveTab.id, { action: 'SCAN_MONTHLY_PAGE' }, (response) => {
+        clearTimeout(scanTimer);
+        if (chrome.runtime.lastError) {
+          console.warn('[VneduPro] SCAN Monthly error:', chrome.runtime.lastError.message);
+          return; // scanTimer sẽ fallback executeScript
+        }
+
+        if (response && response.success && response.details) {
+          handleDetails(response.details);
+        }
+      });
+    } catch (e) {
+      console.warn('Lỗi quét trang Sổ theo dõi chất lượng:', e);
+      if (txtDetectStatusMonthly) txtDetectStatusMonthly.textContent = 'Lỗi kết nối trang Vnedu';
+    }
+  }
+
+  // Nút Quét lại trang Tháng (Sổ theo dõi CL)
+  if (btnRescanVneduMonthly) {
+    btnRescanVneduMonthly.addEventListener('click', async () => {
+      if (detectedTypeMonthly) detectedTypeMonthly.textContent = 'Đang quét lại...';
+      if (txtDetectStatusMonthly) txtDetectStatusMonthly.textContent = 'Đang dò tìm Sổ theo dõi CL...';
+      await scanVneduMonthlyPageDetails();
+    });
+  }
+
+  // Hàm sinh nhận xét tự động cho periodicStudents
+  function generateCommentsForPeriodicList(subjectKey, grade) {
+    if (!periodicStudents || periodicStudents.length === 0) return 0;
+
+    const sKey = subjectKey || (selSubjectTypePeriodic ? selSubjectTypePeriodic.value : 'chung');
+    const gVal = grade || (selGradePeriodic ? selGradePeriodic.value : '2');
+
+    let bank = null;
+    if (window.getCommentsBySubjectAndGrade) {
+      bank = window.getCommentsBySubjectAndGrade(sKey, gVal);
+    } else if (window.COMMENTS_BANK_BY_GRADE && window.COMMENTS_BANK_BY_GRADE[gVal]) {
+      bank = window.COMMENTS_BANK_BY_GRADE[gVal].periodic[sKey] || window.COMMENTS_BANK_BY_GRADE[gVal].periodic.chung;
+    } else {
+      bank = COMMENT_BANKS[sKey] || COMMENT_BANKS.chung;
+    }
+
+    if (!bank) return 0;
+
+    let indexT = 0;
+    let indexH = 0;
+    let indexC = 0;
+    let generatedCount = 0;
+
+    periodicStudents.forEach(st => {
+      let r = (st.rating || '').toUpperCase().trim();
+      if (!r || (r !== 'T' && r !== 'H' && r !== 'C')) {
+        r = 'H';
+        st.rating = 'H';
+      }
+
+      let pool = [];
+      if (r === 'T' || r.includes('TỐT') || r.startsWith('T')) {
+        pool = bank.T || [];
+        if (pool.length > 0) {
+          st.comment = pool[indexT % pool.length];
+          indexT++;
+          generatedCount++;
+        }
+      } else if (r === 'H' || r.includes('HOÀN THÀNH') || r.startsWith('H')) {
+        pool = bank.H || [];
+        if (pool.length > 0) {
+          st.comment = pool[indexH % pool.length];
+          indexH++;
+          generatedCount++;
+        }
+      } else if (r === 'C' || r.includes('CHƯA') || r.startsWith('C')) {
+        pool = bank.C || [];
+        if (pool.length > 0) {
+          st.comment = pool[indexC % pool.length];
+          indexC++;
+          generatedCount++;
+        }
+      }
+    });
+
+    return generatedCount;
   }
 
   await checkVneduConnection();
@@ -388,16 +727,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     previewCountPeriodic.textContent = students.length;
     previewTablePeriodic.innerHTML = '';
 
-    // Hiển thị 5 học sinh đầu tiên để xem trước
-    const previewList = students.slice(0, 5);
-    previewList.forEach(st => {
+    // Hiển thị đầy đủ toàn bộ danh sách học sinh của lớp học để người dùng dễ theo dõi và kiểm tra
+    students.forEach((st, idx) => {
       const tr = document.createElement('tr');
-      const commentDisplay = st.comment ? st.comment : '<i style="color:#d9480f; font-weight: 500;">Trống (Bấm nút trên để tạo)</i>';
+      const commentDisplay = st.comment 
+        ? st.comment 
+        : '<span class="empty-comment">Trống (Bấm "SINH LẠI CÂU NX" ở trên)</span>';
+      const sttDisplay = st.stt || (idx + 1);
+      const nameDisplay = st.name || ('Học sinh ' + sttDisplay);
+      const ratingVal = (st.rating || '-').toUpperCase();
+
       tr.innerHTML = `
-        <td style="text-align: center;">${st.stt || '-'}</td>
-        <td><strong>${st.name || st.id}</strong></td>
-        <td style="text-align: center;"><span style="color: #1e88e5; font-weight: bold; font-size: 13px;">${st.rating || '-'}</span></td>
-        <td style="max-width: 210px; font-size: 11px; line-height: 1.3;" title="${st.comment || ''}">${commentDisplay}</td>
+        <td class="col-stt">${sttDisplay}</td>
+        <td class="col-name" title="${nameDisplay}">${nameDisplay}</td>
+        <td class="col-rating"><span class="rating-badge rating-${ratingVal}">${ratingVal}</span></td>
+        <td class="col-comment" title="${st.comment || ''}">${commentDisplay}</td>
       `;
       previewTablePeriodic.appendChild(tr);
     });
@@ -408,77 +752,54 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ========================================================
   btnAutoGenerateComments.addEventListener('click', () => {
     if (!periodicStudents || periodicStudents.length === 0) {
-      alert('Vui lòng chọn file Excel danh sách học sinh trước!');
+      alert('Chưa có danh sách học sinh! Vui lòng tải file Excel hoặc bấm "Quét lại trang" để nhận diện học sinh trên Vnedu.');
       return;
     }
 
     const grade = selGradePeriodic ? selGradePeriodic.value : "2";
     const subject = selSubjectTypePeriodic.value;
-    let bank = null;
-    if (window.COMMENTS_BANK_BY_GRADE && window.COMMENTS_BANK_BY_GRADE[grade]) {
-      bank = window.COMMENTS_BANK_BY_GRADE[grade].periodic[subject] || window.COMMENTS_BANK_BY_GRADE[grade].periodic.chung;
-    } else {
-      bank = COMMENT_BANKS[subject] || COMMENT_BANKS.chung;
-    }
-
-    // Kiểm tra các em chưa có xếp loại T, H, C
-    let emptyCount = 0;
-    periodicStudents.forEach(st => {
-      let r = (st.rating || '').toUpperCase().trim();
-      if (!r || (r !== 'T' && r !== 'H' && r !== 'C')) {
-        emptyCount++;
-      }
-    });
-
-    let autoFillEmptyRatings = false;
-    if (emptyCount > 0) {
-      if (confirm(`Phát hiện ${emptyCount} học sinh chưa có mức xếp loại (T, H, C) trong file Excel.\nBạn có muốn tự động chọn mức Hoàn thành (H) cho các em này để sinh nhận xét đầy đủ 100% cả lớp không?`)) {
-        autoFillEmptyRatings = true;
-      }
-    }
-
-    let generatedCount = 0;
-    let indexT = 0;
-    let indexH = 0;
-    let indexC = 0;
-
-    periodicStudents.forEach(st => {
-      let r = (st.rating || '').toUpperCase().trim();
-      if ((!r || (r !== 'T' && r !== 'H' && r !== 'C')) && autoFillEmptyRatings) {
-        st.rating = 'H';
-        r = 'H';
-      }
-
-      let commentPool = [];
-      if (r === 'T' || r.includes('TỐT') || r.startsWith('T')) {
-        commentPool = bank.T;
-        st.comment = commentPool[indexT % commentPool.length];
-        indexT++;
-        generatedCount++;
-      } else if (r === 'H' || r.includes('HOÀN THÀNH') || r.startsWith('H')) {
-        commentPool = bank.H;
-        st.comment = commentPool[indexH % commentPool.length];
-        indexH++;
-        generatedCount++;
-      } else if (r === 'C' || r.includes('CHƯA') || r.startsWith('C')) {
-        commentPool = bank.C;
-        st.comment = commentPool[indexC % commentPool.length];
-        indexC++;
-        generatedCount++;
-      }
-    });
+    const generatedCount = generateCommentsForPeriodicList(subject, grade);
 
     if (generatedCount > 0) {
       renderPeriodicPreview(periodicStudents);
       btnStartPeriodic.disabled = false;
-      alert(`🎉 Đã tự động tạo thành công nhận xét môn ${selSubjectTypePeriodic.options[selSubjectTypePeriodic.selectedIndex].text} cho Khối ${grade} (${generatedCount} học sinh)!\nThầy/cô hãy kiểm tra và bấm "BẮT ĐẦU ĐIỀN NHẬN XÉT ĐỊNH KỲ".`);
+      if (btnAutoFillDirect) btnAutoFillDirect.disabled = false;
+      const subjText = selSubjectTypePeriodic.options[selSubjectTypePeriodic.selectedIndex].text;
+      alert(`🎉 Đã tự động tạo thành công nhận xét môn ${subjText} cho Khối ${grade} (${generatedCount} học sinh)!\nThầy/cô hãy kiểm tra và bấm "BẮT ĐẦU ĐIỀN NHẬN XÉT ĐỊNH KỲ" hoặc "TỰ ĐỘNG ĐIỀN 1 CHẠM".`);
     } else {
-      alert('Không tìm thấy học sinh nào có mức xếp loại (T, H, C) trong file Excel!');
+      alert('Không tìm thấy học sinh nào hoặc chưa có xếp loại (T, H, C)!');
     }
   });
 
+  // ✨ NÚT TỰ ĐỘNG ĐIỀN 1 CHẠM TRỰC TIẾP TỪ VNEDU (KHÔNG CẦN EXCEL)
+  if (btnAutoFillDirect) {
+    btnAutoFillDirect.addEventListener('click', async () => {
+      if (!periodicStudents || periodicStudents.length === 0) {
+        alert('Chưa nhận diện được học sinh nào trên trang Vnedu! Vui lòng mở đúng Sổ nhận xét rồi bấm "Quét lại trang".');
+        return;
+      }
+
+      // Đảm bảo học sinh đã có nhận xét
+      const hasEmptyComment = periodicStudents.some(st => !st.comment || st.comment.trim() === '');
+      if (hasEmptyComment) {
+        const sKey = selSubjectTypePeriodic ? selSubjectTypePeriodic.value : 'chung';
+        const gVal = selGradePeriodic ? selGradePeriodic.value : '2';
+        generateCommentsForPeriodicList(sKey, gVal);
+        renderPeriodicPreview(periodicStudents);
+      }
+
+      // Bắt đầu điền ngay
+      await startPeriodicFillProcess();
+    });
+  }
+
   // Bắt đầu điền Nhận xét định kỳ
   btnStartPeriodic.addEventListener('click', async () => {
+    await startPeriodicFillProcess();
+  });
+
+  // Hàm xử lý chung quá trình điền nhận xét định kỳ
+  async function startPeriodicFillProcess() {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tabs || tabs.length === 0 || !tabs[0].url || !tabs[0].url.includes('vnedu.vn')) {
       alert('Không tìm thấy tab Vnedu! Vui lòng chuyển sang tab Vnedu trước khi bấm điền.');
@@ -487,6 +808,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     currentActiveTab = tabs[0];
 
     btnStartPeriodic.classList.add('hidden');
+    if (btnAutoFillDirect) btnAutoFillDirect.classList.add('hidden');
     btnStopPeriodic.classList.remove('hidden');
     progressBoxPeriodic.classList.remove('hidden');
     progressBarPeriodic.style.width = '0%';
@@ -508,6 +830,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       options: options
     }, (response) => {
       btnStartPeriodic.classList.remove('hidden');
+      if (btnAutoFillDirect) btnAutoFillDirect.classList.remove('hidden');
       btnStopPeriodic.classList.add('hidden');
 
       if (chrome.runtime.lastError) {
@@ -535,7 +858,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         progressTextPeriodic.textContent = 'Xảy ra lỗi trong quá trình điền';
       }
     });
-  });
+  }
 
   // Dừng điền định kỳ
   btnStopPeriodic.addEventListener('click', () => {
@@ -628,18 +951,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       const qualDisp = st.commentQuality ? st.commentQuality : '<i style="color:#d9480f; font-weight: 500;">Trống</i>';
 
       tr.innerHTML = `
-        <td style="text-align: center;">${st.stt || (idx + 1)}</td>
-        <td><strong>${st.name || st.id}</strong></td>
-        <td style="text-align: center;">
+        <td class="col-stt">${st.stt || (idx + 1)}</td>
+        <td class="col-name" title="${st.name || st.id}">${st.name || st.id}</td>
+        <td class="col-rating">
           <select class="row-rating-select rating-${st.rating}" data-idx="${idx}">
             <option value="T" ${st.rating === 'T' ? 'selected' : ''}>T</option>
             <option value="H" ${st.rating === 'H' ? 'selected' : ''}>H</option>
             <option value="C" ${st.rating === 'C' ? 'selected' : ''}>C</option>
           </select>
         </td>
-        <td style="max-width: 120px; font-size: 10.5px; line-height: 1.3;" title="${st.commentSubject || ''}">${subDisp}</td>
-        <td style="max-width: 120px; font-size: 10.5px; line-height: 1.3;" title="${st.commentCompetence || ''}">${compDisp}</td>
-        <td style="max-width: 120px; font-size: 10.5px; line-height: 1.3;" title="${st.commentQuality || ''}">${qualDisp}</td>
+        <td class="col-comment" title="${st.commentSubject || ''}">${subDisp}</td>
+        <td class="col-comment" title="${st.commentCompetence || ''}">${compDisp}</td>
+        <td class="col-comment" title="${st.commentQuality || ''}">${qualDisp}</td>
       `;
 
       const sel = tr.querySelector('.row-rating-select');
@@ -672,13 +995,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ========================================================
   // ✨ TỰ ĐỘNG TẠO NHẬN XÉT THÁNG THEO MỨC T, H, C TỪNG EM
   // ========================================================
-  btnAutoGenerateCommentsMonthly.addEventListener('click', () => {
-    if (!monthlyStudents || monthlyStudents.length === 0) {
-      alert('Vui lòng chọn file Excel danh sách học sinh nhận xét tháng trước!');
-      return;
-    }
-
-    const grade = selGradeMonthly ? selGradeMonthly.value : "2";
+  function autoGenerateMonthlyComments(students, grade) {
+    if (!students || students.length === 0) return 0;
+    grade = grade || (selGradeMonthly ? selGradeMonthly.value : "2");
     let gradeMonthlyBank = null;
     if (window.COMMENTS_BANK_BY_GRADE && window.COMMENTS_BANK_BY_GRADE[grade]) {
       gradeMonthlyBank = window.COMMENTS_BANK_BY_GRADE[grade].monthly;
@@ -690,30 +1009,53 @@ document.addEventListener('DOMContentLoaded', async () => {
     let compIndices = { T: 0, H: 0, C: 0 };
     let qualIndices = { T: 0, H: 0, C: 0 };
 
-    monthlyStudents.forEach((st) => {
+    students.forEach((st) => {
       const r = (st.rating || 'T').toUpperCase().trim();
       const validR = (r === 'T' || r === 'H' || r === 'C') ? r : 'T';
 
       // 1. Môn học & HĐGD
-      const subPool = gradeMonthlyBank.subject[validR] || gradeMonthlyBank.subject.T;
+      const subPool = (gradeMonthlyBank && gradeMonthlyBank.subject && gradeMonthlyBank.subject[validR]) || MONTHLY_BANKS.subject[validR] || MONTHLY_BANKS.subject.T;
       st.commentSubject = subPool[subIndices[validR] % subPool.length];
       subIndices[validR]++;
 
       // 2. Năng lực
-      const compPool = gradeMonthlyBank.competence[validR] || gradeMonthlyBank.competence.T;
+      const compPool = (gradeMonthlyBank && gradeMonthlyBank.competence && gradeMonthlyBank.competence[validR]) || MONTHLY_BANKS.competence[validR] || MONTHLY_BANKS.competence.T;
       st.commentCompetence = compPool[compIndices[validR] % compPool.length];
       compIndices[validR]++;
 
       // 3. Phẩm chất
-      const qualPool = gradeMonthlyBank.quality[validR] || gradeMonthlyBank.quality.T;
+      const qualPool = (gradeMonthlyBank && gradeMonthlyBank.quality && gradeMonthlyBank.quality[validR]) || MONTHLY_BANKS.quality[validR] || MONTHLY_BANKS.quality.T;
       st.commentQuality = qualPool[qualIndices[validR] % qualPool.length];
       qualIndices[validR]++;
     });
+    return students.length;
+  }
+
+  btnAutoGenerateCommentsMonthly.addEventListener('click', () => {
+    if (!monthlyStudents || monthlyStudents.length === 0) {
+      alert('Chưa có danh sách học sinh! Vui lòng mở Sổ theo dõi chất lượng trên Vnedu hoặc chọn file Excel.');
+      return;
+    }
+
+    const grade = selGradeMonthly ? selGradeMonthly.value : "2";
+    autoGenerateMonthlyComments(monthlyStudents, grade);
 
     renderMonthlyPreview(monthlyStudents);
     btnStartMonthly.disabled = false;
-    alert(`🎉 Đã tự động tạo thành công nhận xét 3 mục cho Khối ${grade} dựa theo mức đạt (T, H, C) của từng em trong cả lớp!\nThầy/cô hãy kiểm tra và bấm "BẮT ĐẦU ĐIỀN NHẬN XÉT THÁNG".`);
+    if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.disabled = false;
+    alert(`🎉 Đã tự động tạo thành công nhận xét 3 mục cho Khối ${grade} dựa theo mức đạt (T, H, C) của từng em trong cả lớp!\nThầy/cô hãy kiểm tra và bấm "BẮT ĐẦU ĐIỀN NHẬN XÉT THÁNG" hoặc "TỰ ĐỘNG ĐIỀN (1 CHẠM)".`);
   });
+
+  // ✨ NÚT TỰ ĐỘNG ĐIỀN NHẬN XÉT THÁNG 1 CHẠM TRỰC TIẾP TỪ VNEDU (KHÔNG CẦN EXCEL)
+  if (btnAutoFillDirectMonthly) {
+    btnAutoFillDirectMonthly.addEventListener('click', async () => {
+      if (!monthlyStudents || monthlyStudents.length === 0) {
+        alert('Chưa nhận diện được học sinh nào trên trang Sổ theo dõi chất lượng! Vui lòng mở đúng sổ rồi bấm "Quét lại trang".');
+        return;
+      }
+      btnStartMonthly.click();
+    });
+  }
 
   // Bắt đầu điền Nhận xét tháng
   btnStartMonthly.addEventListener('click', async () => {
@@ -726,6 +1068,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     currentActiveTab = tabs[0];
 
     btnStartMonthly.classList.add('hidden');
+    if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.classList.add('hidden');
     btnStopMonthly.classList.remove('hidden');
     progressBoxMonthly.classList.remove('hidden');
     progressBarMonthly.style.width = '0%';
@@ -750,6 +1093,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (chrome.runtime.lastError || !response) {
         console.error('Lỗi kết nối tab Vnedu:', chrome.runtime.lastError ? chrome.runtime.lastError.message : 'No response');
         btnStartMonthly.classList.remove('hidden');
+        if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.classList.remove('hidden');
         btnStopMonthly.classList.add('hidden');
         progressTextMonthly.textContent = 'Lỗi kết nối (Cần bấm F5 tải lại trang Vnedu)';
         progressLogMonthly.innerHTML = '<div style="color: #c62828; font-weight: bold;">⚠ Lỗi kết nối: Vui lòng nhấn phím F5 trên bàn phím để tải lại trang Vnedu rồi bấm điền lại nhé!</div>';
@@ -759,6 +1103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!response.success && response.error) {
         alert(`Lỗi: ${response.error}`);
         btnStartMonthly.classList.remove('hidden');
+        if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.classList.remove('hidden');
         btnStopMonthly.classList.add('hidden');
         progressTextMonthly.textContent = response.error;
       }
@@ -772,6 +1117,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       progressTextMonthly.textContent = 'Đang dừng lại...';
       btnStopMonthly.classList.add('hidden');
       btnStartMonthly.classList.remove('hidden');
+      if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.classList.remove('hidden');
     }
   });
 
@@ -819,6 +1165,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const res = message.result;
       if (!btnStopMonthly.classList.contains('hidden')) {
         btnStartMonthly.classList.remove('hidden');
+        if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.classList.remove('hidden');
         btnStopMonthly.classList.add('hidden');
         progressBarMonthly.style.width = '100%';
         progressPercentMonthly.textContent = '100%';
@@ -835,6 +1182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (!btnStopMonthly.classList.contains('hidden')) {
         alert(`Lỗi trong quá trình điền: ${message.error}`);
         btnStartMonthly.classList.remove('hidden');
+        if (btnAutoFillDirectMonthly) btnAutoFillDirectMonthly.classList.remove('hidden');
         btnStopMonthly.classList.add('hidden');
         progressTextMonthly.textContent = message.error;
       }

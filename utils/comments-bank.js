@@ -708,3 +708,285 @@ window.COMMENTS_BANK_BY_GRADE = {
     }
   }
 };
+
+// =========================================================================
+// NGÂN HÀNG CÂU NHẬN XÉT CÁC MÔN CHUYÊN BIỆT TIỂU HỌC CHUẨN THÔNG TƯ 27
+// Đầy đủ các môn: Đạo đức, Tự nhiên và Xã hội, Khoa học, Lịch sử & Địa lí,
+// Tin học, Công nghệ, Tiếng Anh, Âm nhạc, Mĩ thuật, Giáo dục thể chất, HĐTN
+// =========================================================================
+window.SPECIALIZED_SUBJECTS_BANK = {
+  dao_duc: {
+    name: "Đạo đức",
+    T: [
+      "Có ý thức đạo đức tốt, biết chào hỏi lễ phép, vâng lời thầy cô và yêu quý bạn bè.",
+      "Thực hiện rất tốt các chuẩn mực hành vi đạo đức; luôn thật thà, trung thực và trách nhiệm.",
+      "Biết quan tâm, chia sẻ và sẵn sàng giúp đỡ bạn bè trong học tập cũng như sinh hoạt.",
+      "Tự giác chấp hành tốt nội quy lớp học, kính trọng người lớn và yêu thương em nhỏ.",
+      "Có thái độ cư xử văn minh, lịch sự, tích cực tham gia các phong trào thi đua của lớp.",
+      "Nhận thức đúng đắn về các hành vi đạo đức, biết nhận lỗi và sửa lỗi khi mắc khuyết điểm.",
+      "Luôn giữ gìn đoàn kết, hòa nhã với bạn bè, có ý thức giữ gìn của công và vệ sinh môi trường.",
+      "Biết bày tỏ lòng biết ơn đối với thầy cô, cha mẹ và người có công; luôn chăm ngoan lễ phép."
+    ],
+    H: [
+      "Ngoan ngoãn, vâng lời thầy cô; cần mạnh dạn hơn khi bày tỏ ý kiến về các tình huống đạo đức.",
+      "Thực hiện được các quy định của lớp; cần chú ý hơn trong việc tự giác nhắc nhở bản thân.",
+      "Biết lễ phép với người lớn; cần rèn luyện thêm tính kiên nhẫn và hòa nhã với bạn cùng bàn.",
+      "Có ý thức chấp hành nội quy trường lớp; cần tích cực hơn trong các hoạt động tập thể.",
+      "Hòa đồng với bạn bè; cần chú ý trật tự và tập trung hơn trong các giờ sinh hoạt, thảo luận.",
+      "Biết vâng lời cha mẹ và thầy cô; cần chủ động hơn trong việc quan tâm giúp đỡ bạn bè."
+    ],
+    C: [
+      "Đôi lúc còn để thầy cô nhắc nhở về nề nếp; cần chú ý rèn luyện hành vi đạo đức tốt hơn.",
+      "Còn chưa tự giác trong việc chấp hành nội quy; cần sự phối hợp nhắc nhở thêm từ gia đình.",
+      "Cần chú ý lắng nghe lời khuyên bảo của thầy cô và hòa nhã, thân thiện hơn với các bạn."
+    ]
+  },
+  tu_nhien_xa_hoi: {
+    name: "Tự nhiên và Xã hội",
+    T: [
+      "Nắm chắc kiến thức môn học, quan sát thế giới tự nhiên xung quanh rất tinh tế và nhanh nhạy.",
+      "Hào hứng khám phá khoa học đời sống, nắm vững các kĩ năng giữ gìn sức khỏe và vệ sinh cá nhân.",
+      "Tiếp thu bài nhanh, tự tin trình bày hiểu biết về tự nhiên và xã hội trước tập thể lớp.",
+      "Có ý thức chăm sóc cây cối, bảo vệ môi trường sống và yêu quý các con vật nuôi trong nhà.",
+      "Nhận biết tốt các cơ quan trong cơ thể và biết cách phòng tránh các bệnh học đường thường gặp."
+    ],
+    H: [
+      "Nắm được kiến thức cơ bản của bài học; cần chú ý quan sát tranh ảnh và tự tin phát biểu.",
+      "Hoàn thành các nhiệm vụ học tập; cần rèn thêm kĩ năng liên hệ bài học vào thực tế đời sống.",
+      "Có hiểu biết về thế giới tự nhiên; cần chú ý ghi nhớ các biện pháp phòng tránh tai nạn thương tích.",
+      "Biết cách giữ vệ sinh thân thể; cần chủ động hơn trong việc giữ gìn vệ sinh lớp học."
+    ],
+    C: [
+      "Còn lúng túng khi nhận biết các hiện tượng tự nhiên; cần tích cực tham gia các hoạt động nhóm.",
+      "Tiếp thu bài còn chậm; cần chú ý quan sát và lắng nghe thầy cô hướng dẫn nhiều hơn."
+    ]
+  },
+  khoa_hoc: {
+    name: "Khoa học",
+    T: [
+      "Nắm vững các hiện tượng khoa học, tư duy logic tốt, thích tìm tòi và thực hành thí nghiệm.",
+      "Tiếp thu bài nhanh, vận dụng kiến thức khoa học vào giải thích các hiện tượng tự nhiên rất tốt.",
+      "Có ý thức cao về giữ gìn sức khỏe, sử dụng năng lượng tiết kiệm và bảo vệ môi trường sống.",
+      "Tích cực tham gia các thí nghiệm khoa học, ghi chép và báo cáo kết quả chính xác, rõ ràng."
+    ],
+    H: [
+      "Nắm được kiến thức trọng tâm; cần rèn thêm kĩ năng làm việc nhóm và thực hành thí nghiệm.",
+      "Hoàn thành các nội dung bài học; cần tự tin hơn khi đưa ra dự đoán và giải thích hiện tượng.",
+      "Biết bảo vệ sức khỏe bản thân; cần chú ý theo dõi các thí nghiệm trên lớp cẩn thận hơn."
+    ],
+    C: [
+      "Tiếp thu kiến thức khoa học còn chậm; cần dành thêm thời gian ôn tập và đọc kĩ sách giáo khoa.",
+      "Còn thụ động khi tham gia thực hành thí nghiệm; cần chủ động nhờ thầy cô hỗ trợ."
+    ]
+  },
+  lich_su_dia_ly: {
+    name: "Lịch sử và Địa lí",
+    T: [
+      "Nắm chắc các mốc sự kiện lịch sử và vị trí địa lí; trình bày bài rõ ràng, tự tin, mạch lạc.",
+      "Ghi nhớ tốt các sự kiện lịch sử dựng nước, giữ nước; kĩ năng đọc lược đồ và bản đồ rất tốt.",
+      "Tự hào về truyền thống dân tộc, hiểu biết phong phú về đặc điểm thiên nhiên các vùng miền.",
+      "Kể lại được các câu chuyện lịch sử truyền cảm, xác định chính xác các địa danh trên bản đồ."
+    ],
+    H: [
+      "Nắm được các sự kiện và đặc điểm địa lí cơ bản; cần rèn thêm kĩ năng đọc lược đồ, bản đồ.",
+      "Hoàn thành các bài tập; cần chú ý xâu chuỗi các mốc thời gian lịch sử cho chuẩn xác hơn.",
+      "Nhận biết được vị trí địa phương; cần rèn luyện thêm kĩ năng mô tả cảnh quan thiên nhiên."
+    ],
+    C: [
+      "Còn nhầm lẫn các mốc thời gian lịch sử hoặc vị trí địa lí; cần dành thêm thời gian ôn tập.",
+      "Kĩ năng chỉ bản đồ còn lúng túng; cần tích cực rèn luyện thêm với sự hướng dẫn của thầy cô."
+    ]
+  },
+  tin_hoc: {
+    name: "Tin học",
+    T: [
+      "Thao tác chuột và bàn phím rất thành thạo, tư duy máy tính tốt, hoàn thành xuất sắc bài thực hành.",
+      "Tiếp thu bài nhanh, làm quen với phần mềm nhanh nhẹn, có ý thức giữ gìn phòng máy cẩn thận.",
+      "Kĩ năng gõ chữ tiếng Việt đúng quy tắc, biết lưu trữ và quản lý tệp tin khoa học.",
+      "Sử dụng phần mềm đồ họa và soạn thảo rất sáng tạo; luôn hỗ trợ các bạn cùng bàn thực hành."
+    ],
+    H: [
+      "Nắm được các thao tác cơ bản trên máy tính; cần rèn thêm tốc độ gõ phím và sử dụng chuột.",
+      "Hoàn thành các bài thực hành trên lớp; cần tự tin hơn khi khám phá các chức năng mới của phần mềm.",
+      "Biết bật tắt máy đúng quy trình; cần chú ý rèn thêm kĩ năng gõ 10 ngón đúng vị trí phím."
+    ],
+    C: [
+      "Thao tác máy tính còn chậm, còn lúng túng khi mở tệp; cần được giáo viên hướng dẫn thêm.",
+      "Chưa nhớ các thao tác cơ bản trên phần mềm; cần tích cực luyện tập thực hành nhiều hơn."
+    ]
+  },
+  cong_nghe: {
+    name: "Công nghệ",
+    T: [
+      "Khéo tay, thực hành sản phẩm công nghệ đúng quy trình, sáng tạo và rất đẹp mắt.",
+      "Nắm chắc nguyên lí và các bước làm sản phẩm, có ý thức an toàn lao động trong học tập.",
+      "Hiểu biết tốt về các đồ dùng công nghệ trong gia đình, biết sử dụng an toàn và tiết kiệm điện."
+    ],
+    H: [
+      "Hoàn thành sản phẩm theo yêu cầu; cần rèn thêm tính cẩn thận và khéo léo để sản phẩm đẹp hơn.",
+      "Biết cách làm sản phẩm cơ bản; cần chú ý giữ gìn vệ sinh và thu dọn đồ dùng sau giờ thực hành."
+    ],
+    C: [
+      "Thực hiện các bước làm sản phẩm còn lúng túng; cần sự hướng dẫn và hỗ trợ thêm từ thầy cô."
+    ]
+  },
+  tieng_anh: {
+    name: "Tiếng Anh",
+    T: [
+      "Phát âm chuẩn, vốn từ vựng phong phú, phản xạ giao tiếp tiếng Anh tự tin và tự nhiên.",
+      "Nắm chắc mẫu câu và từ vựng bài học, nghe hiểu tốt, tích cực tham gia các trò chơi ngôn ngữ.",
+      "Kĩ năng đọc trôi chảy, viết từ đúng chính tả, ngữ điệu nói tự nhiên và cuốn hút."
+    ],
+    H: [
+      "Nắm được từ vựng cơ bản; cần chú ý luyện thêm kĩ năng phát âm và ghi nhớ mẫu câu.",
+      "Hoàn thành các bài tập; cần mạnh dạn hơn khi thực hành nói tiếng Anh trước lớp.",
+      "Nhận biết được từ vựng; cần rèn luyện thêm kĩ năng viết từ tiếng Anh đúng chính tả."
+    ],
+    C: [
+      "Còn nhút nhát, phát âm chưa chuẩn; cần dành thời gian luyện nghe và luyện nói thường xuyên ở nhà.",
+      "Vốn từ còn hạn chế; cần tích cực ôn tập từ vựng và tham gia các hoạt động cùng bạn."
+    ]
+  },
+  am_nhac: {
+    name: "Âm nhạc",
+    T: [
+      "Hát đúng giai điệu, lời ca, bắt nhịp tốt; tự tin biểu diễn và kết hợp vận động phụ họa sinh động.",
+      "Cảm thụ âm nhạc tốt, gõ đệm theo tiết tấu chính xác, tích cực tham gia phong trào văn nghệ.",
+      "Thuộc lời bài hát nhanh, giọng hát trong sáng, tự tin biểu diễn đơn ca trước tập thể lớp."
+    ],
+    H: [
+      "Hát thuộc lời bài hát; cần rèn thêm kĩ năng lấy hơi và gõ đệm theo nhịp cho đều đặn hơn.",
+      "Tham gia hát cùng cả lớp; cần mạnh dạn hơn khi biểu diễn phụ họa các động tác múa hát."
+    ],
+    C: [
+      "Còn rụt rè khi hát, chưa nhớ lời bài hát; cần mạnh dạn hơn khi tham gia các hoạt động âm nhạc."
+    ]
+  },
+  my_thuat: {
+    name: "Mĩ thuật",
+    T: [
+      "Có năng khiếu mĩ thuật, phối màu hài hòa, đường nét vẽ sáng tạo, bài vẽ sinh động và giàu cảm xúc.",
+      "Ý tưởng tạo hình phong phú, sử dụng vật liệu khéo léo, hoàn thành sản phẩm đúng thời gian.",
+      "Biết cảm thụ cái đẹp, tự tin giới thiệu và chia sẻ cảm xúc về sản phẩm mĩ thuật của mình."
+    ],
+    H: [
+      "Vẽ được bài theo yêu cầu; cần chú ý phối màu tươi sáng và chăm chút cho các chi tiết phụ.",
+      "Hoàn thành sản phẩm mĩ thuật; cần rèn thêm kĩ năng tô màu đều tay, tránh lem ra ngoài nét vẽ."
+    ],
+    C: [
+      "Vẽ hình còn đơn điệu, tô màu chưa đều; cần rèn luyện thêm kĩ năng vẽ nét và phối màu."
+    ]
+  },
+  giao_duc_the_chat: {
+    name: "Giáo dục thể chất",
+    T: [
+      "Nhanh nhẹn, khỏe khoắn, thực hiện đúng động tác và tư thế cơ bản; tích cực tham gia các trò chơi vận động.",
+      "Thể lực tốt, nắm vững kĩ thuật động tác thể dục, có tinh thần đồng đội và ý thức kỉ luật cao.",
+      "Thực hiện thành thạo các bài tập rèn luyện tư thế, luôn tự giác khởi động và giữ trật tự tốt."
+    ],
+    H: [
+      "Thực hiện được các động tác bài tập; cần chú ý rèn thêm độ dẻo dai và tính dứt khoát của động tác.",
+      "Tham gia đầy đủ các trò chơi vận động; cần chú ý tập trung nghe hiệu lệnh của giáo viên."
+    ],
+    C: [
+      "Động tác còn gượng gạo, thể lực còn hạn chế; cần tích cực tập luyện thể dục thường xuyên."
+    ]
+  },
+  hoat_dong_trai_nghiem: {
+    name: "Hoạt động trải nghiệm",
+    T: [
+      "Tích cực, năng nổ tham gia các hoạt động trải nghiệm; có kĩ năng giao tiếp và làm việc nhóm rất tốt.",
+      "Tự tin bày tỏ cảm xúc và chia sẻ trước lớp, biết yêu thương, sẻ chia và giúp đỡ mọi người xung quanh.",
+      "Chủ động đề xuất ý tưởng hay trong các hoạt động sinh hoạt lớp, gắn kết tình bạn bè thân thiết."
+    ],
+    H: [
+      "Tham gia đầy đủ các hoạt động của lớp; cần mạnh dạn, tự tin hơn khi nêu ý kiến cá nhân.",
+      "Biết lắng nghe và hợp tác cùng bạn; cần chủ động hơn khi tham gia vào các trò chơi tập thể."
+    ],
+    C: [
+      "Còn nhút nhát, thụ động khi tham gia hoạt động chung; cần được cô giáo và bạn bè khích lệ thêm."
+    ]
+  },
+  tieng_viet: {
+    name: "Tiếng Việt",
+    T: [
+      "Nắm vững kiến thức kĩ năng môn học; đọc to, diễn cảm tốt, chữ viết sạch đẹp.",
+      "Đọc to, rõ ràng, lưu loát, hiểu nội dung bài đọc; chữ viết sạch đẹp, đúng chính tả.",
+      "Tiếp thu bài nhanh, vốn từ phong phú, câu văn miêu tả giàu hình ảnh, sinh động.",
+      "Kĩ năng đọc hiểu xuất sắc, trả lời đúng trọng tâm câu hỏi, vở sạch chữ đẹp.",
+      "Đọc trôi chảy, diễn đạt mạch lạc, tích cực phát biểu xây dựng bài học."
+    ],
+    H: [
+      "Đọc to, rõ ràng, hiểu bài; cần rèn thêm chữ viết và trình bày bài cẩn thận hơn.",
+      "Hoàn thành các nội dung bài học; cần chú ý phát âm chuẩn và ngắt nghỉ đúng dấu câu.",
+      "Nắm được kiến thức cơ bản; cần chú ý luyện thêm kĩ năng viết đúng chính tả.",
+      "Có tiến bộ trong học tập; cần tự tin hơn khi phát biểu và mở rộng thêm vốn từ."
+    ],
+    C: [
+      "Tốc độ đọc còn chậm; cần rèn luyện đọc nhiều hơn và nhờ thầy cô, bạn bè hỗ trợ.",
+      "Viết còn sai nhiều lỗi chính tả; cần chú ý rèn chữ và làm bài cẩn thận hơn.",
+      "Cần cố gắng nhiều hơn ở phần đọc hiểu và tích cực tham gia xây dựng bài."
+    ]
+  },
+  toan: {
+    name: "Toán",
+    T: [
+      "Nắm vững kiến thức môn học, tính toán nhanh và chính xác, giải toán sáng tạo.",
+      "Tiếp thu bài nhanh, kĩ năng tính toán chắc chắn, tư duy logic tốt.",
+      "Hoàn thành xuất sắc các bài tập, cẩn thận trong trình bày, tích cực phát biểu.",
+      "Kĩ năng thực hành toán học tốt, nắm chắc phương pháp giải các dạng toán."
+    ],
+    H: [
+      "Nắm được kiến thức cơ bản, tính toán tương đối tốt; cần cẩn thận hơn ở phép tính có nhớ.",
+      "Hoàn thành nội dung bài học; cần rèn thêm kĩ năng giải bài toán có lời văn.",
+      "Có cố gắng trong học tập; cần chú ý đọc kĩ đề bài và tính toán cẩn thận hơn."
+    ],
+    C: [
+      "Kĩ năng tính toán còn chậm, chưa nắm chắc bảng tính; cần dành thêm thời gian luyện tập.",
+      "Còn lúng túng khi giải toán có lời văn; cần tập trung chú ý nghe giảng và hỏi lại thầy cô."
+    ]
+  },
+  chung: {
+    name: "Môn khác / Chung",
+    T: [
+      "Hoàn thành tốt các mục tiêu môn học, tiếp thu bài nhanh, tích cực tham gia hoạt động.",
+      "Tự giác học tập, nắm vững kiến thức bài học, có tinh thần hợp tác nhóm tốt.",
+      "Có năng lực học tập tốt, chủ động sáng tạo trong các hoạt động giáo dục."
+    ],
+    H: [
+      "Hoàn thành các nội dung bài học; cần tự tin hơn khi tham gia các hoạt động học tập.",
+      "Nắm được kiến thức cơ bản; cần chú ý lắng nghe và tập trung hơn trong giờ học.",
+      "Có cố gắng hoàn thành nhiệm vụ được giao; cần rèn luyện thêm tính chủ động."
+    ],
+    C: [
+      "Cần cố gắng nhiều hơn và tích cực ôn tập để hoàn thành tốt các nhiệm vụ học tập.",
+      "Còn thụ động trong giờ học; cần chú ý nghe giảng và nhờ giáo viên hướng dẫn thêm."
+    ]
+  }
+};
+
+/**
+ * Hàm lấy ngân hàng nhận xét thông minh cho bất kì môn học và khối lớp nào
+ */
+window.getCommentsBySubjectAndGrade = function(subjectKey, grade = '2') {
+  const gStr = String(grade);
+  // 1. Tìm trong COMMENTS_BANK_BY_GRADE theo khối
+  if (window.COMMENTS_BANK_BY_GRADE && window.COMMENTS_BANK_BY_GRADE[gStr]) {
+    const p = window.COMMENTS_BANK_BY_GRADE[gStr].periodic;
+    if (p && p[subjectKey]) {
+      return p[subjectKey];
+    }
+  }
+
+  // 2. Tìm trong SPECIALIZED_SUBJECTS_BANK chuyên biệt
+  if (window.SPECIALIZED_SUBJECTS_BANK && window.SPECIALIZED_SUBJECTS_BANK[subjectKey]) {
+    return window.SPECIALIZED_SUBJECTS_BANK[subjectKey];
+  }
+
+  // 3. Fallback về chung của khối
+  if (window.COMMENTS_BANK_BY_GRADE && window.COMMENTS_BANK_BY_GRADE[gStr] && window.COMMENTS_BANK_BY_GRADE[gStr].periodic.chung) {
+    return window.COMMENTS_BANK_BY_GRADE[gStr].periodic.chung;
+  }
+
+  return window.SPECIALIZED_SUBJECTS_BANK.chung;
+};
